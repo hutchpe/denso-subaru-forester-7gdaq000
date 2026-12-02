@@ -64,8 +64,9 @@ Supporting files:
 
 | Path | Contents |
 |---|---|
-| [`data/`](data/) | The raw CSVs: table catalog, fuel table, ignition degrees, relative VE, table roles. |
-| [`scripts/`](scripts/) | Python scripts that reproduce the CSVs from your own ROM dump. |
+| [`GLOSSARY.md`](GLOSSARY.md) | The project's vocabulary — framed/bare table, Q12, the `FD B9` idiom, driving input, primary map — defined once. |
+| [`data/`](data/) | The CSVs. Some columns are **measured** from the ROM (addresses, cell values, ranges); some are **curated** by hand (dimensions, driving input, confidence, guesses). See [Generated vs. curated](#generated-vs-curated). |
+| [`scripts/`](scripts/) | [`denso_rom.py`](scripts/denso_rom.py) decodes the ROM (it owns the layout); the other scripts are thin wrappers that write a CSV or PNG. [`test_denso_rom.py`](scripts/test_denso_rom.py) checks the decoder against a synthetic image. |
 
 ---
 
@@ -84,7 +85,9 @@ you trust exact cell placement. The full numeric tables are in
 | **Fuel / injection** | `0x23EC` | 7 load × 19 rpm | raw injection-quantity counts (0–1585) |
 | Rev limit | `0x186A` / map `0x26BC` | — | ~6250 rpm |
 
-![Fuel vs ignition](images/fuel_vs_ignition.png)
+![Ignition advance map](images/ignition_degrees.png)
+
+![Fuel / injection map](images/fuel_table.png)
 
 Both maps are indexed on **rpm × load**, where the load axis is **manifold
 pressure (kPa)**, so this is a speed-density tune and aftermarket tables should
@@ -95,7 +98,8 @@ rather than VE or ms, so a normalised VE starting shape for TunerStudio/RomRaide
 is in [`data/ve_table_relative.csv`](data/ve_table_relative.csv). See
 [docs/factory-tune.md](docs/factory-tune.md) for the complete cell-by-cell
 tables, and [docs/aftermarket-porting.md](docs/aftermarket-porting.md) for how to
-put them on a standalone ECU.
+put them on a standalone ECU. Heatmaps of **every identified table** (by
+subsystem) are in [docs/maps.md](docs/maps.md).
 
 ---
 
@@ -110,9 +114,11 @@ established everything below, and the docs flag confidence throughout.
 | Memory map (RAM / calibration / code / I/O registers) | [docs/memory-map.md](docs/memory-map.md) |
 | Calibration format (Q12 fixed-point, framed tables, access idiom) | [docs/calibration-format.md](docs/calibration-format.md) |
 | Every table found, plus the ignition/fuel maps | [docs/tables.md](docs/tables.md) |
+| **Table gallery**: a heatmap of every identified table, by subsystem | [docs/maps.md](docs/maps.md) |
 | **Table roles**: each table grouped by its driving sensor | [docs/sensors.md](docs/sensors.md) |
 | **Ignition output path**: advance → timer → coil output-compare | [docs/ignition-output.md](docs/ignition-output.md) |
 | **ECM I/O pinout and signals** (factory service manual) | [docs/pinout.md](docs/pinout.md) |
+| **Factory service data** (specs: timing, idle, fuel, sensors) | [docs/service-data.md](docs/service-data.md) |
 | **Porting to an aftermarket ECU** (for tuners) | [docs/aftermarket-porting.md](docs/aftermarket-porting.md) |
 | Factory base maps, full numeric tables (for tuners) | [docs/factory-tune.md](docs/factory-tune.md) |
 | The physical ECU (part numbers, board, photos) | [docs/hardware.md](docs/hardware.md) |
@@ -125,18 +131,47 @@ tables**, and the index variable names the sensor that drives each one.
 ### Reproduce it yourself
 
 The scripts take **your own** ROM dump as an argument. No firmware is committed
-here, so supply your own.
+here, so supply your own. [`scripts/denso_rom.py`](scripts/denso_rom.py) is the
+decoder — it owns the ROM layout (the `FD B9` table-reference idiom, the
+framed/bare table formats, the fuel/ignition map geometry, Q12); the five
+command-line scripts are thin wrappers around it.
 
 ```bash
-pip install pillow numpy
-python scripts/find_tables.py     path/to/rom.bin   # -> table_catalog.csv (69 tables)
-python scripts/extract_maps.py    path/to/rom.bin   # -> fuel / ignition (degrees) CSVs
-python scripts/analyze_roles.py   path/to/rom.bin   # -> table_roles.csv (driving input per table)
-python scripts/render_heatmaps.py path/to/rom.bin   # -> PNG heatmaps
+pip install -r scripts/requirements.txt
+pytest scripts/test_denso_rom.py                                               # decoder self-check (synthetic ROM, no firmware needed)
+
+python scripts/find_tables.py     path/to/rom.bin                              # -> table catalog (69 tables)
+python scripts/extract_maps.py    path/to/rom.bin                              # -> fuel / ignition (degrees) CSVs
+python scripts/analyze_roles.py   path/to/rom.bin                              # -> driving input per table
+python scripts/render_heatmaps.py path/to/rom.bin images/                      # -> fuel/ignition heatmaps
+python scripts/render_tables.py   path/to/rom.bin data/table_roles.csv images/tables  # -> per-table gallery
 ```
 
 All maps are oriented **RPM = X (horizontal), load = Y (vertical, low load at
 the bottom)**.
+
+#### Generated vs. curated
+
+Not everything in [`data/`](data/) comes straight out of the ROM, and the
+distinction matters if you're building on this. Running the scripts reproduces
+the **measured** data exactly:
+
+- `fuel_table.csv`, `ignition_degrees.csv`, `ve_table_relative.csv` and the
+  heatmap PNGs — fully reproducible (cell values are exact; the axis labels are
+  flagged estimates, see [GLOSSARY.md](GLOSSARY.md)).
+- `find_tables.py` / `analyze_roles.py` emit the raw catalog: table addresses,
+  storage kind, reference counts, value ranges, and the raw index-variable and
+  interpolator **addresses**.
+
+The committed `data/table_catalog.csv` and `data/table_roles.csv` additionally
+carry **curated** columns added by hand — `dims`, `driving_input`,
+`confidence`, `prior_guess` / `best_guess` — that record human interpretation,
+not bytes from the ROM. **Re-running the scripts will not reproduce those
+columns.** `render_tables.py` reads the curated `table_roles.csv` (it needs
+`dims` / `driving_input` / `confidence`), so the per-table gallery depends on
+that hand-curation. Cleanly separating measured from curated — so the recipe
+regenerates the committed files end to end — is a planned improvement, not yet
+done.
 
 ---
 

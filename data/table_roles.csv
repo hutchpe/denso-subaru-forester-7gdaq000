@@ -51,14 +51,14 @@ addr,dims,interp,index_vars,driving_input,confidence,Q12_range,prior_guess
 0x285E,11x6,help_DBC0,"090E, LOAD",throttle/accel input (TPS),inferred-med,0.00-4.00,2D map
 0x28E8,34x1,CURVE1D,08DE,aux state var,inferred-low,0.00-15.75,curve/constants
 0x292C,39x1,CURVE1D,08E0,aux state var,inferred-low,0.00-16.00,curve (zero-start)
-0x297A,25x1,CURVE1D,08DC,analog sensor via ADC ch 0x00AA (IAT or baro),inferred-low,0.00-9.77,curve/constants
+0x297A,25x1,CURVE1D,08DC,intake air temp (IAT), ADC ch 0x00AA,inferred-low,0.00-9.77,curve/constants
 0x29AC,7x1,CURVE1D,08E8,ignition-correction state (warmup/knock timer),inferred-low,0.00-0.50,curve/constants
 0x29BA,9x1,CURVE1D,090E,throttle/accel input (TPS),inferred-med,0.00-0.50,curve (zero-start)
 0x29CC,3x1,CURVE1D,0924,coolant temp (ECT) [dominant warmup/correction input],inferred-med,0.01-0.02,curve/constants
 0x29DA,3x1,CURVE1D,0924,coolant temp (ECT) [dominant warmup/correction input],inferred-med,0.38-0.38,curve/constants
-0x2A6C,4x19,CURVE1D,08DC,analog sensor via ADC ch 0x00AA (IAT or baro),inferred-low,0.00-14.00,2D map
+0x2A6C,4x19,CURVE1D,08DC,intake air temp (IAT), ADC ch 0x00AA,inferred-low,0.00-14.00,2D map
 0x2B1C,11x1,CURVE1D,092A,aux state var,inferred-low,0.00-10.00,curve/constants
-0x2B32,7x1,help_DBC0,"08DC, LOAD",analog sensor via ADC ch 0x00AA (IAT or baro),inferred-low,0.00-0.35,curve/constants
+0x2B32,7x1,help_DBC0,"08DC, LOAD",intake air temp (IAT), ADC ch 0x00AA,inferred-low,0.00-0.35,curve/constants
 0x2B7E,11x1,CURVE1D,0924,coolant temp (ECT) [dominant warmup/correction input],inferred-med,0.00-0.29,decreasing curve
 0x2B9C,11x1,CURVE1D,0924,coolant temp (ECT) [dominant warmup/correction input],inferred-med,1.00-1.00,disabled correction (all x1.0)
 0x2CDA,4x28,CURVE1D,0B68,aux subsystem input,inferred-low,0.00-11.00,2D map

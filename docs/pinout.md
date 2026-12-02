@@ -36,9 +36,9 @@ Verify connector designations against your own harness before you probe.
 | **Knock sensor** signal | E22-16 | 2.5 V | 2.5 V | piezo; 2.5 V bias |
 | Knock shield | E22-21 | 0 | 0 | — |
 | A/C switch | B84-27 | ON 10–13 / OFF 0 | ON 13–14 / OFF 0 | — |
-| Ignition switch | B84-28*/19 | 10–13 | 13–14 | *RHD pin |
+| Ignition switch | **B84-28** (RHD) | 10–13 | 13–14 | LHD uses B84-19 |
 | Neutral/park switch | B84-26 | ON 10–13 / OFF 0 (MT); AT: ST/N/P logic | — | MT clutch/neutral; AT in N/P |
-| Test-mode connector | B84-19*/28 | 10–13 | 13–14 | grounded when the diagnostic test connector is joined |
+| Test-mode connector | **B84-19** (RHD) | 10–13 | 13–14 | LHD uses B84-28; grounded when the diagnostic test connector is joined (Subaru Select Monitor — no OBD-II on this car) |
 | Read-memory connector | B84-20 | 10–13 | 13–14 | grounded when joined |
 | Back-up power (KAM) | B84-34 | 10–13 | 13–14 | always-on 12 V (keep-alive memory) |
 | Control-unit power | B84-9, B84-17 | 10–13 | 13–14 | switched 12 V supply |
@@ -74,23 +74,32 @@ Verify connector designations against your own harness before you probe.
 
 ## Load axis = MAP
 
-The only load-related analog input is the pressure sensor (E22-18), with no MAF
-or airflow meter anywhere in the pinout, so the factory strategy is
-speed-density and fuel and ignition are indexed by manifold pressure × rpm. That
-resolves the ROM's load axis `0x0966` as manifold absolute pressure (kPa) rather
-than an airflow count.
+The only load-related analog input is the pressure sensor (E22-18), a
+**standalone MAP sensor separate from the IAT** (confirmed by physical
+inspection, and by the manual's `SOHC w/o OBD` section, which lists `Pressure
+Sensor` and `Intake Air Temperature Sensor` as distinct components at
+FU(SOHCw/oOBD)-29 and -30). There is no MAF or airflow meter anywhere in the
+pinout, so the factory strategy is speed-density and fuel and ignition are
+indexed by manifold pressure × rpm. That resolves the ROM's load axis `0x0966` as
+manifold absolute pressure (kPa).
 
-A rough transfer function from the two manual data points (treating ign-on ≈
-atmospheric ≈ 101 kPa and idle ≈ ~30 kPa vacuum):
+The service manual gives the MAP values in kPa, which, paired with the pinout
+voltages at the same two conditions, grounds the transfer function properly
+(full detail in [service-data.md](service-data.md#map--kpa-anchors-the-load-axis)):
+
+| Condition | MAP (manual) | Signal V |
+|---|---|---|
+| Idle | 24.0–41.3 kPa (~32) | 1.2–1.8 V (~1.5) |
+| Key-on (eng off) | ≈ barometric ~101 kPa | 3.4–3.6 V (~3.5) |
 
 ```
-V ≈ 0.028 × kPa + 0.66      →      kPa ≈ (V − 0.66) / 0.028
+kPa ≈ 34.5 × V − 20        (V ≈ 0.029 × kPa + 0.57)
 ```
 
-Treat this as an **estimate**, since the idle-kPa anchor is assumed. If you reuse
-the factory sensor, calibrate it against two known pressures. If you fit an
-aftermarket MAP sensor, build your tables on a kPa axis and use that sensor's own
-scaling. Either way, the fuel and ignition tables sit on a kPa load axis.
+So the **usable NA load axis is about 20–105 kPa** (idle vacuum up to WOT near
+atmospheric). Treat the fit as a good estimate, since a single logged MAP reading
+makes it exact. If you fit an aftermarket MAP sensor, build your tables on a kPa
+axis and use that sensor's own scaling.
 
 ## What this confirms in the ROM
 

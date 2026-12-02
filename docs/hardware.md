@@ -1,10 +1,14 @@
 # The ECU — hardware identification
 
 The physical unit this ROM was read from is a Denso-built engine control unit
-for the **Subaru Forester SF** (2001, Australian-delivered), consistent with the
-naturally-aspirated **EJ202** (2.0 L SOHC flat-four). The ROM's roughly 6250 rpm
-limit, injection-quantity fuel map and non-boost load axis all fit this NA
-application rather than the turbo GT, which carries the `22611AG…` part number.
+for the **Subaru Forester SF** (2001, Australian-delivered), built for the
+naturally-aspirated **EJ202** (2.0 L SOHC flat-four, 1,994 cc, CR 10.0, 101 kW).
+The ROM's roughly 6250 rpm limit, injection-quantity fuel map and non-boost load
+axis all fit this NA application rather than the turbo GT, which carries the
+`22611AG…` part number. It is the **right-hand-drive, non-OBD** variant, and the
+service manual's `SOHC w/o OBD` section matches this ECU's pinout (diagnostics via
+the Subaru Select Monitor, not OBD-II). Factory spec sheet:
+[service-data.md](service-data.md).
 
 ![ECU label](../images/ecu-label.jpg)
 

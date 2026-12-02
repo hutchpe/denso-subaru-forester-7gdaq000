@@ -25,7 +25,7 @@ Identities marked **✓ pinout** are corroborated by the factory ECM I/O pinout
 | Var | Identity | Basis | Confidence |
 |---|---|---|---|
 | `0x08EE` | **Engine RPM** | written by crank ISR period (`0x0938`) → `0x3FA3` | VERIFIED |
-| `0x0966` | **Engine load = MAP (manifold pressure)** | load variable for fuel/ignition; pinout confirms a MAP sensor | VERIFIED + ✓ pinout |
+| `0x0966` | **Engine load = MAP (manifold pressure)** | load variable for fuel/ignition, confirmed by the pinout (MAP sensor, no MAF) | VERIFIED + ✓ pinout |
 | `0x0924` | **Coolant temp (ECT)** — dominant warmup input | indexes 22 correction curves (classic warmup shape). ECT confirmed in pinout | high + ✓ pinout |
 | `0x090E` | **Throttle position (TPS)** | drives a 2-D map + accel-enrichment group `0x2790/0x27A2/0x27B4`. TPS confirmed in pinout | high + ✓ pinout |
 | `0x08DC` | **Intake air temp (IAT)** via ADC ch `0x00AA` | linearized from raw ADC `0x00AA` (writer `0x46DE`). IAT is the other analog temp input in the pinout | med + ✓ pinout |
@@ -55,7 +55,7 @@ to be a scale constant rather than an I/O register.
   enrichment group `0x2790 / 0x27A2 / 0x27B4` and `0x1DE6 / 0x29BA / 0x285E /
   0x2F60`.
 - **ADC-channel sensor `0x08DC` (3 tables):** `0x297A`, the 4×19 map `0x2A6C`,
-  and `0x2B32`, an air-temp or baro/altitude correction family.
+  and `0x2B32`, an air-temp (IAT) / charge-density correction family.
 - **Aux subsystem `0x0B78` (3 tables):** `0x2DD0 / 0x2DF8 / 0x2E1E`, a
   self-contained map+curve group on a distinct input.
 

@@ -26,11 +26,20 @@ cleanly.
 - **EJ202**: a 2.0 L (1994 cc) SOHC naturally-aspirated flat-four, about 498
   cc/cyl.
 - **Speed-density**: load is manifold pressure, so build your VE/fuel and
-  ignition tables on an **rpm × kPa** axis. A typical NA kPa axis runs about
-  20–105 kPa.
+  ignition tables on an **rpm × kPa** axis. The factory load axis is estimated as
+  a near-uniform span from about **20 kPa (L0, overrun)** to about **100 kPa
+  (top, WOT)**, with idle (about 33 kPa) at fuel L1, which matches the manual's
+  24–41 kPa idle MAP. The per-row `kPa_est` values are in
+  [factory-tune.md](factory-tune.md) and the CSVs. Treat them as a ±5 kPa
+  estimate and re-reference to your own logging.
 - The factory maps are 19 rpm columns × (7 fuel / 11 ignition) load rows on a
   roughly uniform rpm axis of about 0–6150, so resample them onto your ECU's grid
   (commonly 16×16) by interpolation. The values matter, the grid size does not.
+- **Factory reference values** (from the service manual, full list in
+  [service-data.md](service-data.md)): idle **700 ± 100 rpm**, base ignition
+  timing **12° ± 10° BTDC** at idle, compression ratio **10.0**, fuel pressure
+  **206–235 kPa (about 3 bar)**, and high-impedance injectors (**about 12 Ω**).
+  Use these as your starting targets.
 
 ## Ignition
 
@@ -55,9 +64,11 @@ point ([`ve_table_relative.csv`](../data/ve_table_relative.csv), normalised
 0–100%). To anchor the absolute level on your ECU:
 
 1. Set your global fuel parameters from **your** hardware: displacement 1994 cc,
-   4 cylinders, **your injector flow** (factory NA EJ injectors are about
-   360–440 cc @ 3 bar, so measure or use your actual injectors), fuel pressure,
-   and target AFR (about 14.7 cruise, about 12.5–13.0 WOT for NA).
+   4 cylinders, **your injector flow** (the factory injectors are high-impedance
+   at about 12 Ω, flow is not given in the manual, so measure your own or use a
+   typical NA EJ figure of about 360–440 cc/min at 3 bar), **fuel pressure**
+   (factory **206–235 kPa / ~3 bar**, regulator vacuum connected), and target AFR
+   (about 14.7 cruise, about 12.5–13.0 WOT for NA).
 2. Load the relative VE shape onto your rpm × kPa grid.
 3. Tune closed-loop/short-term trims to flatten it, then verify WOT on a
    wideband.
@@ -72,10 +83,10 @@ From [pinout.md](pinout.md):
 
 | Sensor | Type | Factory signal | Aftermarket note |
 |---|---|---|---|
-| MAP | analog 0–5 V | ~3.5 V @ atmo, ~1.5 V @ idle | reuse w/ 2-point cal, or fit a known MAP sensor and use its scaling |
+| MAP | analog 0–5 V | 3.4–3.6 V @ ~101 kPa, 1.2–1.8 V @ ~32 kPa (idle); `kPa ≈ 34.5·V − 20` | reuse w/ the fit, or fit a known MAP sensor and use its scaling |
 | TPS | analog 0–5 V | 0.2–1.0 V closed, 4.2–4.7 V open | reuse; calibrate closed/open |
 | ECT | NTC thermistor | 0.4–2.4 V warm | reuse; use a Subaru/NTC cal table |
-| IAT | NTC thermistor | 1.4–2.5 V | reuse; NTC cal |
+| IAT | NTC thermistor | ~2–3 kΩ @ 20 °C | reuse; NTC cal |
 | O2 | **narrowband** (0–0.9 V) | 0–0.9 V | **add a wideband** for tuning; keep NB only for basic closed-loop |
 | Crank | **VR / reluctor** | ±7 V AC | set trigger to **reluctor**; get the trigger-wheel tooth count from your engine |
 | Knock | piezo, 2.5 V bias | 2.5 V | reuse into your ECU's knock input if supported |

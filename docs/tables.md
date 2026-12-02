@@ -5,6 +5,9 @@ All 69 code-referenced tables are catalogued in
 [`images/table_catalog.png`](../images/table_catalog.png). All maps are oriented
 **RPM = X (horizontal), load = Y (vertical, low load at the bottom)**.
 
+> **Per-table heatmaps:** a clean heatmap of every *identified* table (confirmed
+> or inferred purpose), grouped by subsystem, is in **[maps.md](maps.md)**.
+
 > **Roles by driving input.** Every table is now classified by the *input
 > variable that indexes it*. See [`sensors.md`](sensors.md) and
 > [`data/table_roles.csv`](../data/table_roles.csv). This is a firmer basis than
@@ -62,7 +65,7 @@ coherent groups:
 - **Throttle/accel (`0x090E`), 8 tables:** map `0x18E7` plus the
   acceleration-enrichment group `0x2790 / 0x27A2 / 0x27B4`.
 - **ADC-channel sensor (`0x08DC`, raw `0x00AA`), 3 tables:** `0x297A`, the 4×19
-  map `0x2A6C`, and `0x2B32`, an air-temp or baro/altitude family.
+  map `0x2A6C`, and `0x2B32`, an air-temp (IAT) / charge-density family.
 
 ## Other notable tables
 
